@@ -65,6 +65,7 @@
 | 41 | 2026-11-27 | [MCP 协议证据链](lessons/d41-mcp-protocol-evidence-chain.md) | ✅ | 初始把版本差异预测为握手期，并一度把轨迹记录当执行证明；经 MCP 2.x/default 对照、源码门禁、产物覆盖诊断与三项检查后通过；未验证真实模型、远程 HTTP 或 Skill Hub 安装 |
 | 42 | 2026-11-28 | [W6 工具全链路证据复盘（buffer）](lessons/d42-week6-tool-evidence-review.md) | ✅ | 曾把 MCP 非错误返回称为“加载成功”；经冻结收据 core/all 对照、汇总源码、日历 payload 与外部状态换例及三项检查后通过；未重放真实 MCP、LLM 或外部系统 |
 | 43 | 2026-12-01 | [最小 Coding Agent Harness](lessons/d43-minimal-coding-agent-harness.md) | ✅ | 曾把模型正文中的 `in_progress` 当执行证据，并把无 `tool_calls` 当可靠完成条件；经 6/1 轮对照、源码、文件状态和三项检查后通过；本机 Ollama 两次均输出工具风格文本但未形成结构化调用 |
+| 44 | 2026-12-02 | [Provider Failover](lessons/d44-provider-failover.md) | ✅ | 曾混淆 requested/effective provider，并把 key 非空当服务可用；经离线路由 A/B、源码、过期 key 换例和 HTTP 401 定位检查后通过；未发起真实云端请求 |
 
 ---
 
