@@ -67,6 +67,7 @@
 | 43 | 2026-12-01 | [最小 Coding Agent Harness](lessons/d43-minimal-coding-agent-harness.md) | ✅ | 曾把模型正文中的 `in_progress` 当执行证据，并把无 `tool_calls` 当可靠完成条件；经 6/1 轮对照、源码、文件状态和三项检查后通过；本机 Ollama 两次均输出工具风格文本但未形成结构化调用 |
 | 44 | 2026-12-02 | [Provider Failover](lessons/d44-provider-failover.md) | ✅ | 曾混淆 requested/effective provider，并把 key 非空当服务可用；经离线路由 A/B、源码、过期 key 换例和 HTTP 401 定位检查后通过；未发起真实云端请求 |
 | 45 | 2026-12-03 | [日志诊断](lessons/d45-log-diagnosis.md) | ✅ | 曾把历史轨迹当断言对象、把 focus_turn 当重跑次数、混用两种断言；经基线/修复仿真对照、新轨迹与源码、阈值换例及三项检查后通过；发现 step_present 未验证先后顺序，未运行 LLM 或真实生产服务 |
+| 46 | 2026-12-07 | [代码作为元能力](lessons/d46-code-as-meta-capability.md) | ✅ | 经离线解析器基线、已保存解析器加载对照、源码和三项检查后通过；曾把非空错误值误判为测试失败，经换例修正；只验证预置代码与样本字段门槛，未运行 LLM 或验证字段语义与新格式泛化 |
 
 ---
 
