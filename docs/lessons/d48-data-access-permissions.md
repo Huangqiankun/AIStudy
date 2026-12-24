@@ -2,7 +2,7 @@
 
 > 教材 `vendor/ai-agent-book/book/chapter5.md`「代码作为生成式 UI」第 712–726 行
 > 实验 `vendor/ai-agent-book/chapter5/permission-embedded-data-objects/`，正文编号 5-15，目录 README 编号 5-12，以路径为准。
-> 备课日期 2026-12-24 ｜ 授课日期 待记录 ｜ 状态 待实操
+> 备课日期 2026-12-24 ｜ 授课日期 2026-12-24 ｜ 状态 ✅ 已完成
 
 ## 1. 建立概念与实验全景
 
@@ -28,7 +28,7 @@
 
 固定候选人 C48 属于 acme，访问者是 recruiter1，角色 recruiter，调用同一个 get。先预测同公司时内部加载和外部返回各能观察到什么，并说明理由。对照前再预测换公司会影响哪一步。
 
-学员预测待回答。
+学员起初把访问者 ID 当成加载或返回的对象 ID。对照 load_object 的入参和 return obj 后，预测同公司时两个 ID 都是 C48。跨公司时选择 B，认为权限检查会抛出异常，中断返回。
 
 ## 3. 运行实验
 
@@ -80,15 +80,17 @@ $probe | python -m uv run --extra ch5 python - acme
 "exit=$LASTEXITCODE"
 ```
 
-真实证据待学员贴回控制台输出。程序捕获特定异常，退出码只用于核对进程状态。
+学员亲自在 PowerShell 运行。课堂脚本对上面示例做了换行排版，三次控制台输出摘录如下，未另存文件。
 
 ## 4. 逐段读真实轨迹
 
-| 观察点 | 基线 | 对照 | 学员解释 |
+三次均为 `user= recruiter1 role= recruiter`，目标记录均为 `record_org= acme`。
+
+| actor_org | loaded_id | 调用方输出 | exit |
 |---|---|---|---|
-| 用户、角色、双方组织 | 待运行 | 待运行 | 待回答 |
-| 内存加载 loaded_id | 待运行 | 待运行 | 待回答 |
-| 调用方 returned_id 或 error | 待运行 | 待运行 | 待回答 |
+| acme | C48 | returned_id= C48 | 0 |
+| other-org | C48 | error= PermissionDeniedError Tenant isolation: accessor org other-org != object org acme | 0 |
+| None | C48 | returned_id= C48 | 0 |
 
 本实验从业务代码发起读取开始。未验证身份签发、真实数据库隔离、模型请求或页面显示。样本加载日志仅供课堂观察。
 
@@ -99,7 +101,7 @@ $probe | python -m uv run --extra ch5 python - acme
 - `pedo/core/store.py:124–130`，对照内部加载、空值分支、READ 检查与返回。
 - `pedo/scenarios/hiring.py:162–168`，定位候选人类型和角色规则。
 - 先做对照预测与实测，再读 `pedo/core/store.py:322–336、349–357`，核对组织条件和规则匹配的执行顺序。样本无父对象，无单独覆盖规则。
-- 学员解释待回答。
+- 学员指出 get 没有接收权限函数的返回值，异常会中断 return obj。外层捕获异常后进程仍可正常退出，exit=0 无法证明读到了记录。
 
 ## 6. 单变量对照
 
@@ -110,9 +112,15 @@ $probe | python -m uv run --extra ch5 python - other-org
 "exit=$LASTEXITCODE"
 ```
 
-| 实测观察 | 解释假设 | 待验证判断 |
-|---|---|---|
-| 待学员运行 | 待讨论 | 待提出验证方法 |
+追加对照只把访问者组织设为 Python 的 None。学员预测四个条件无法同时成立，角色规则仍允许读取。实际返回 C48。
+
+```powershell
+$probeMissingOrg = $probe.Replace('org_id=sys.argv[1]', 'org_id=None')
+$probeMissingOrg | python -m uv run --extra ch5 python -
+"exit=$LASTEXITCODE"
+```
+
+实测范围限于这个离线样本。若业务要求确认同公司才允许读取，缺失组织时应拒绝。真实系统是否允许这样的身份进入读取接口仍待核实。
 
 ## 7. 理解检查
 
@@ -134,11 +142,13 @@ $probe | python -m uv run --extra ch5 python - other-org
 
 ## 9. 卡点
 
-- 已理解到哪、尚存疑点待课堂记录。
-- 下一步从通知直达详情页的例子开始，确认理解后再预测。
+- 曾混淆访问主体和目标记录，通过 ORDER888 换例和返回语句复查后纠正。
+- 定位时先查身份与异常日志，经提示后能根据响应正文判断数据是否交付。下一步为 Day 49 缓冲复盘。
 
 ## 10. 讲师备注
 
 - 备课技能为 `vendor/ai-agent-book/skills/coding-agent-harness/SKILL.md`。
-- 实际授课时间、停顿位置、原始预测和证据待记录。
-- 概念、预测、定位均待检查。备课不追加上课日志。
+- 2026-12-24 完成三次离线实操、源码和三项理解检查，用时未统计。
+- 概念通过。学员指出 Agent 交接可能遗漏关键数据，需要在数据访问层统一检查。
+- 预测通过。C99 不存在时 get 提前返回 None，未进入权限检查。
+- 定位通过。示意中两次 HTTP 均为 200，已确认调用者无权跨公司读取。学员选 B，依据是响应正文包含 C48 的详细资料。没有实际抓包，也未验证页面展示。
